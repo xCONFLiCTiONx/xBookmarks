@@ -21,6 +21,7 @@ function getInternalUrl(type) {
             case 'contentAll': return 'chrome://settings/content/all';
             case 'extensions': return 'chrome://extensions/';
             case 'devices': return 'chrome://inspect/#devices';
+            case 'remoteDebugging': return 'chrome://inspect/#remote-debugging';
             case 'policy': return 'chrome://policy';
         }
     }
@@ -65,6 +66,12 @@ function getNavigationItems() {
             onClick: () => chrome.tabs.create({ url: getInternalUrl('devices') })
         },
         {
+            id: 'remoteDebugging',
+            title: 'Remote Debugging',
+            svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path><path d="m4.93 4.93 2.12 2.12"></path><path d="m16.95 16.95 2.12 2.12"></path><path d="m19.07 4.93-2.12 2.12"></path><path d="m7.05 16.95-2.12 2.12"></path></svg>',
+            onClick: () => chrome.tabs.create({ url: 'chrome://inspect/#remote-debugging' })
+        },
+        {
             id: 'policy',
             title: 'Policy Viewer',
             svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
@@ -95,16 +102,12 @@ function getFaviconUrl(url, size = 16) {
 function renderNavigationMenu(menu) {
     const items = getNavigationItems();
 
-    // Separate Extension Settings
-    const otherItems = items.filter(item => item.id !== 'extensionSettings');
-    const settingsItem = items.find(item => item.id === 'extensionSettings');
-
-    // Sort other items alphabetically by title
-    otherItems.sort((a, b) => a.title.localeCompare(b.title));
+    // Keep every navigation link in one alphabetical list.
+    items.sort((a, b) => a.title.localeCompare(b.title));
 
     menu.innerHTML = '';
 
-    const renderItem = (item) => {
+    items.forEach((item) => {
         const row = document.createElement('div');
         row.className = 'navigation-menu-item';
         row.innerHTML = `<span>${item.svg}</span><span>${item.title}</span>`;
@@ -113,16 +116,7 @@ function renderNavigationMenu(menu) {
             item.onClick();
         });
         menu.appendChild(row);
-    };
-
-    otherItems.forEach(renderItem);
-
-    if (settingsItem) {
-        const divider = document.createElement('div');
-        divider.className = 'navigation-divider';
-        menu.appendChild(divider);
-        renderItem(settingsItem);
-    }
+    });
 }
 
 function setupNavigationMenu() {
